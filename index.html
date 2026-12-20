@@ -19,25 +19,108 @@ html{height:auto;overflow:auto}body{height:auto;min-height:100vh;overflow:visibl
 html,body{height:auto;overflow:auto}body{display:block;min-height:100vh;overflow:visible}.fixedtools{display:block;position:relative;height:auto;min-height:0;max-height:46vh;overflow-y:scroll;overflow-x:hidden;overscroll-behavior-y:auto;resize:vertical;touch-action:pan-y;scrollbar-gutter:stable}.fixedtools details[open]{max-height:none;overflow:visible}.fixedtools .quick{position:static}.tableScroll{overflow:auto;overscroll-behavior-y:auto}
 .pinnedTransport{position:sticky;top:0;z-index:20;background:#f1f4f8;padding:3px 0;box-shadow:0 2px 5px #0002}.pinnedTransport>p{display:none}.pinnedTransport section{margin:0;padding:4px 8px}.pinnedTransport audio{display:block;width:100%;height:34px}.pinnedTransport .seekbar{flex-wrap:wrap}.fixedtools{max-height:30vh;min-height:0}.pinnedTransport #status{font-size:11px}
 .fileHeader section{margin:0;padding:4px 8px}.previewPanel{position:sticky;top:0;z-index:20;max-height:48vh;overflow:auto;box-shadow:0 2px 5px #0003}.previewPanel .seekbar input,.previewPanel input,.previewPanel select,.previewPanel button{color:#182538;background:white}.previewPanel audio[hidden]{display:none}.previewPanel:fullscreen{max-height:none}.previewPanel .seekbar{flex-wrap:wrap}
-</style><header class="fileHeader"><h1>Yamaha Akkord-Editor 2.9</h1><p>PSR-SX720 · Offline · Originaldatei bleibt unverändert</p><section><label>MP3 öffnen <input id="file" type="file" accept=".mp3,audio/mpeg"></label><p id="status">Bitte eine MP3 auswählen.</p></section></header><section id="previewPanel" class="previewPanel"><div class="previewBar"><strong>Live-Vorschau</strong><span id="previewClock">0:00.000</span><button onclick="a.paused?a.play().catch(e=>alert(e.message)):a.pause()">▶ / Pause</button><label>Schrift <select id="previewSize"><option value="18">Klein</option><option value="24" selected>Mittel</option><option value="32">Groß</option><option value="44">Sehr groß</option></select></label><button onclick="fullPreview()">Vollbild / zurück</button><button onclick="togglePreview()">Schließen</button></div><div hidden><input id="previewSeek" type="range" min="0" max="0" step="0.001" value="0" disabled aria-label="Songposition Vorschau"></div><audio id="audio" hidden></audio><div class="seekbar"><input id="seek" type="range" min="0" max="0" step="0.001" value="0" disabled aria-label="Songposition"><input id="seekTime" type="text" value="0:00.000" aria-label="Exakte Songposition"><button onclick="seekExact()">Springen</button><span id="duration">0:00.000</span></div><div><button onclick="jump(-5)">−5 s</button><button onclick="jump(-1)">−1 s</button><button onclick="jump(1)">+1 s</button><button onclick="jump(5)">+5 s</button><label>Tempo <select id="speed"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label> <b id="clock">0:00.000</b></div><div class="transposeBar"><b>Transpose</b> <button onclick="transposeStep(-1)">−</button> <span id="transposeValue">0</span> <button onclick="transposeStep(1)">+</button> <button onclick="transposeReset()">Reset</button> <small>Nur Akkorde · Audio unverändert</small></div><div id="previewLines" class="previewLines"></div><small style="color:#c6d6e8">Vorschau berücksichtigt den oben eingestellten Export-Vorlauf. Die Yamaha-Darstellung kann abweichen.</small></section><header class="fixedtools"><details><summary>Block kopieren / einfügen und Zeiten verschieben</summary><section><button onclick="copyBlock()">Markierte Zeilen kopieren</button><div style="margin:8px 0;padding:10px;background:#eef4fa;border-radius:8px"><label>Einfügen: <select id="insertMode" onchange="updateInsert()"><option value="audio">Aktuelle Wiedergabeposition</option><option value="manual">Manuelle Zeitmarke</option><option value="before">Vor einer Zeile</option><option value="after">Nach einer Zeile</option></select></label><span id="manualWrap" hidden><input id="insertTime" value="1:25.000" style="width:110px" aria-label="Einfügezeit"></span><span id="targetWrap" hidden><select id="insertTarget" aria-label="Zielzeile" style="max-width:95%"></select><label> Abstand (s) <input id="insertGap" type="number" min="0.001" step="0.1" value="0.5" style="width:75px"></label></span><label><input type="checkbox" id="pushRows" checked> Nachfolgende Zeilen verschieben</label><button onclick="pasteBlock()">Block einfügen</button><p><small id="insertPreview"></small></p></div><span id="blockStatus" role="status"></span><p><small>Shift + Pfeil hoch/runter oder Shift + Klick: Bereich markieren. Strg + Klick: einzelne Zeilen. Esc: Auswahl aufheben. Strg+C / Strg+V außerhalb der Textfelder: Zeilenblock kopieren / an gewählter Position einfügen. In Textfeldern bleibt normales Kopieren möglich.</small></p><button onclick="shift()">Markierte Zeilen verschieben</button><input id="delta" type="number" step="0.1" value="-0.5" style="width:75px"> Sekunden <button onclick="sortRows()">Nach Zeit sortieren</button><p><small>Zeilenart rechts wählen: Überschrift und Bemerkung ohne eigene Zeit; sie erscheinen mit der nächsten Akkordzeile (am Ende mit der letzten). Zeit als Sekunden oder Minuten:Sekunden eingeben. F8 setzt die ausgewählte Zeile auf die aktuelle Position und wählt die nächste. Vorlauf wird erst beim Export abgezogen.</small></p></section></details><details id="patternBox"><summary>Wiederkehrende Strophen / Refrains synchronisieren</summary><section><div class="patternControls"><label>Vorlage <select id="patternSource"></select></label><label>Ziel <select id="patternTarget"></select></label><label>Beginn <input id="patternStart" size="10" placeholder="wie bisher"></label><button onclick="$('patternStart').value=fmt(a.currentTime)">Aktuelle Zeit</button><label>Tempo-Faktor <input id="patternScale" type="number" min="0.1" max="10" step="0.01" value="1" style="width:65px"></label><button onclick="patternRun(false)">Analysieren</button><button onclick="patternRun(true)">Zeiten übernehmen</button></div><div id="patternReport" role="status" style="white-space:pre-wrap"></div><small>Vergleicht Akkordfolgen und übernimmt relative Zeitabstände. Faktor 1 = gleiche Dauer; 1,05 = 5 % längere Abstände. Andere Abschnitte bleiben unverändert.</small></section></details><section class="quick"><button onclick="add()">+ Zeile</button><button onclick="stamp()">Zeit übernehmen (F8)</button><label>Vorlauf beim Export (Sekunden) <input id="lead" type="number" min="0" step="0.1" value="0" style="width:80px"></label><label><input type="checkbox" id="ripple" checked> Folgezeiten mitverschieben</label><button onclick="undoTime()">Zeitänderung rückgängig</button><button id="previewToggle" onclick="togglePreview()">Live-Vorschau schließen</button><button class="primary" onclick="save()" title="Strg+S">Speichern unter … (Strg+S)</button><span id="endWarning" style="color:#b91c1c" role="status"></span><p><small>Export: ID3v2.3, SYLT, Latin-1, Millisekunden. Andere ID3-Metadaten werden entfernt; Audio bleibt bytegleich. Bestehende SYLT-Zeiten werden beim Öffnen unverändert übernommen.</small></p></section></header><section class="workspace"><div class="tableScroll"><table><thead><tr><th><input type="checkbox" onchange="markAll(this.checked)"></th><th>Zeit</th><th>Akkorde / Text</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><details><summary>Akkordliste aus Text importieren</summary><textarea id="paste" rows="6" placeholder="Eine Akkordzeile pro Zeile"></textarea><button onclick="importText()">Zeilen anhängen</button><small>Neue Zeilen erhalten zunächst die aktuelle Zeit; danach einzeln synchronisieren.</small></details></section><script>
+</style><style>
+.fileHeader[hidden],.fixedtools[hidden],.workspace[hidden]{display:none!important}
+.modebar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.modebar button[aria-pressed=true]{background:#174d80;color:white;border:1px solid #174d80;border-radius:6px}
+#midiWorkspace{max-width:100%;margin-bottom:20px}
+#midiWorkspace[hidden]{display:none}
+.midiCard{background:white;border:1px solid #dce5ef;border-radius:9px;padding:12px;margin:8px 0}
+.midiFlex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.midiFlex label{display:flex;align-items:center;gap:4px}
+.midiFlex select{max-width:100%}
+.midiTitle{font-size:17px;font-weight:650;margin:0 0 7px}
+.midiControls{position:sticky;top:0;z-index:22;background:#f1f4f8;border-bottom:1px solid #dce5ef;padding:5px 0}
+.midiSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;margin:8px 0}
+.midiSummary div{background:#edf4fc;padding:9px;border-radius:6px}
+.midiSummary b{display:block;font-size:17px;margin-top:3px}
+#midiPreview{background:#142b49;color:white;border-radius:8px;padding:12px;font-size:20px;white-space:pre-wrap;min-height:70px;text-align:center}
+#midiPreview b{font-size:26px;color:#c5ddff;display:block}
+#midiTableWrap{max-height:54vh;overflow:auto}
+#midiTable{table-layout:fixed}
+#midiTable th{position:sticky;top:0}
+#midiTable th:nth-child(1){width:105px}#midiTable th:nth-child(2){width:120px}#midiTable th:nth-child(3){width:auto}#midiTable th:nth-child(4){width:135px}#midiTable th:last-child{width:42px}
+#midiTable input{width:100%;min-width:0;margin:0}
+#midiTable tr.midiCurrent td{background:#e5efff}
+.midiSmall{font-size:11px;color:#526174}
+#midiStatus{white-space:pre-line}
+#midiSong{max-width:min(100%,600px);flex:1}
+#midiSeek{flex:1;min-width:100px}
+#midiPrint{display:none}
+@media(max-width:600px){#midiTable th:nth-child(1){width:75px}#midiTable th:nth-child(2){width:73px}#midiTable th:nth-child(4){width:85px}.midiCard{padding:7px}.midiFlex{gap:4px}}
+@media print{body.midiPrinting>*:not(#midiPrint){display:none!important}body.midiPrinting #midiPrint{display:block;color:#111}body.midiPrinting{background:#fff;max-width:none;padding:0;overflow:visible}#midiPrint table{font-size:11pt}#midiPrint th{position:static;width:auto!important}#midiPrint tr{break-inside:avoid}#midiPrint h1{font-size:20pt}}
+</style>
+<nav class="modebar" aria-label="Arbeitsbereich">
+<button type="button" id="mp3Mode" aria-pressed="true">MP3-Editor</button>
+<button type="button" id="midiMode" aria-pressed="false">MIDI-Import / Sammlung</button>
+<button type="button" id="offlineCopy" title="Eine eigenständige HTML-Datei für Windows, Mac und andere Computer">Offline-Kopie (HTML)</button>
+</nav>
+<main id="midiWorkspace" hidden>
+<div class="midiCard">
+<h2 class="midiTitle">MIDI-Dateien öffnen</h2>
+<div class="midiFlex">
+<label>Dateien <input id="midiFiles" type="file" accept=".mid,.midi,.kar" multiple></label>
+<label>Ganzer Ordner <input id="midiFolder" type="file" webkitdirectory multiple></label>
+<button id="midiClear">Sammlung leeren</button>
+</div>
+<p class="midiSmall">Die Dateien bleiben auf deinem Gerät. Gespeicherte XF-Akkorde werden bevorzugt; wenn keine vorhanden sind, werden Akkorde geschätzt. Die Vorschau verändert die MIDI-Dateien nicht.</p>
+<p id="midiStatus" role="status">Bitte MIDI-Dateien oder einen Ordner vom USB-Stick wählen.</p>
+<div class="midiFlex"><label for="midiSong">Titel</label><select id="midiSong" disabled></select><button id="midiCollectionExport" disabled>Excel-Titelliste (.csv)</button><button id="midiAllExport" disabled>Alle Akkorde / Texte (.csv)</button></div>
+</div>
+<div id="midiSongArea" hidden>
+<div class="midiCard">
+<h2 id="midiSongName" class="midiTitle"></h2>
+<div id="midiStats" class="midiSummary"></div>
+<div class="midiFlex">
+<label>Ansicht <select id="midiView"><option value="both">Akkorde + Liedtext</option><option value="chords">Nur Akkorde</option><option value="lyrics">Nur Liedtext</option></select></label>
+<label>Text <select id="midiTextMode"><option value="lines">Ganze Zeilen</option><option value="syllables">Original-Zeitmarken / Silben</option></select></label>
+<label>Transpose <input id="midiTranspose" type="number" min="-12" max="12" value="0" style="width:60px"> Halbton</label>
+<button id="midiResetTranspose">Reset</button>
+<button id="midiAdd">+ Zeile</button>
+</div>
+<p id="midiSource" class="midiSmall"></p>
+</div>
+<div class="midiControls">
+<div class="midiFlex">
+<button id="midiPlay">▶ Zeitvorschau (stumm)</button>
+<input id="midiSeek" type="range" min="0" max="0" step="0.001" value="0" aria-label="MIDI-Songposition">
+<span id="midiClock">0:00.000</span>
+</div>
+<div id="midiPreview"></div>
+</div>
+<div class="midiCard">
+<div class="midiFlex">
+<button id="midiTxt" class="primary">TXT exportieren</button>
+<button id="midiCsv">Excel (.csv)</button>
+<button id="midiPdf">PDF / Drucken</button>
+<button id="midiToMp3">In MP3-Editor übernehmen</button>
+<button id="midiRestore">Import zurücksetzen</button>
+</div>
+<p class="midiSmall">Zeit und Inhalt sind editierbar. Transponierung gilt nur für die Akkordspalte. TXT enthält Zeitmarken; Excel öffnet die CSV direkt. PDF über „Als PDF speichern“ im Druckdialog. Die MIDI-Vorschau läuft ohne Ton; zur Audiowiedergabe verwende den MP3-Editor oder dein Keyboard.</p>
+<div id="midiTableWrap"><table id="midiTable"><thead><tr><th>Zeit</th><th>Akkord</th><th>Liedtext</th><th>Quelle</th><th></th></tr></thead><tbody id="midiRows"></tbody></table></div>
+</div>
+</div>
+</main>
+<div id="midiPrint"></div>
+<header class="fileHeader"><h1>Yamaha Akkord-Editor 3.0</h1><p>PSR-SX720 · Offline · Originaldatei bleibt unverändert</p><section><label>MP3 öffnen <input id="file" type="file" accept=".mp3,audio/mpeg"></label><p id="status">Bitte eine MP3 auswählen.</p></section></header><section id="previewPanel" class="previewPanel"><div class="previewBar"><strong>Live-Vorschau</strong><span id="previewClock">0:00.000</span><button onclick="a.paused?a.play().catch(e=>alert(e.message)):a.pause()">▶ / Pause</button><label>Schrift <select id="previewSize"><option value="18">Klein</option><option value="24" selected>Mittel</option><option value="32">Groß</option><option value="44">Sehr groß</option></select></label><button onclick="fullPreview()">Vollbild / zurück</button><button onclick="togglePreview()">Schließen</button></div><div hidden><input id="previewSeek" type="range" min="0" max="0" step="0.001" value="0" disabled aria-label="Songposition Vorschau"></div><audio id="audio" hidden></audio><div class="seekbar"><input id="seek" type="range" min="0" max="0" step="0.001" value="0" disabled aria-label="Songposition"><input id="seekTime" type="text" value="0:00.000" aria-label="Exakte Songposition"><button onclick="seekExact()">Springen</button><span id="duration">0:00.000</span></div><div><button onclick="jump(-5)">−5 s</button><button onclick="jump(-1)">−1 s</button><button onclick="jump(1)">+1 s</button><button onclick="jump(5)">+5 s</button><label>Tempo <select id="speed"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label> <b id="clock">0:00.000</b></div><div class="transposeBar"><b>Transpose</b> <button onclick="transposeStep(-1)">−</button> <span id="transposeValue">0</span> <button onclick="transposeStep(1)">+</button> <button onclick="transposeReset()">Reset</button> <small>Nur Akkorde · Audio unverändert</small></div><div id="previewLines" class="previewLines"></div><small style="color:#c6d6e8">Vorschau berücksichtigt den oben eingestellten Export-Vorlauf. Die Yamaha-Darstellung kann abweichen.</small></section><header class="fixedtools"><details><summary>Block kopieren / einfügen und Zeiten verschieben</summary><section><button onclick="copyBlock()">Markierte Zeilen kopieren</button><div style="margin:8px 0;padding:10px;background:#eef4fa;border-radius:8px"><label>Einfügen: <select id="insertMode" onchange="updateInsert()"><option value="audio">Aktuelle Wiedergabeposition</option><option value="manual">Manuelle Zeitmarke</option><option value="before">Vor einer Zeile</option><option value="after">Nach einer Zeile</option></select></label><span id="manualWrap" hidden><input id="insertTime" value="1:25.000" style="width:110px" aria-label="Einfügezeit"></span><span id="targetWrap" hidden><select id="insertTarget" aria-label="Zielzeile" style="max-width:95%"></select><label> Abstand (s) <input id="insertGap" type="number" min="0.001" step="0.1" value="0.5" style="width:75px"></label></span><label><input type="checkbox" id="pushRows" checked> Nachfolgende Zeilen verschieben</label><button onclick="pasteBlock()">Block einfügen</button><p><small id="insertPreview"></small></p></div><span id="blockStatus" role="status"></span><p><small>Shift + Pfeil hoch/runter oder Shift + Klick: Bereich markieren. Strg + Klick: einzelne Zeilen. Esc: Auswahl aufheben. Strg+C / Strg+V außerhalb der Textfelder: Zeilenblock kopieren / an gewählter Position einfügen. In Textfeldern bleibt normales Kopieren möglich.</small></p><button onclick="shift()">Markierte Zeilen verschieben</button><input id="delta" type="number" step="0.1" value="-0.5" style="width:75px"> Sekunden <button onclick="sortRows()">Nach Zeit sortieren</button><p><small>Zeilenart rechts wählen: Überschrift und Bemerkung ohne eigene Zeit; sie erscheinen mit der nächsten Akkordzeile (am Ende mit der letzten). Zeit als Sekunden oder Minuten:Sekunden eingeben. F8 setzt die ausgewählte Zeile auf die aktuelle Position und wählt die nächste. Vorlauf wird erst beim Export abgezogen.</small></p></section></details><details id="patternBox"><summary>Wiederkehrende Strophen / Refrains synchronisieren</summary><section><div class="patternControls"><label>Vorlage <select id="patternSource"></select></label><label>Ziel <select id="patternTarget"></select></label><label>Beginn <input id="patternStart" size="10" placeholder="wie bisher"></label><button onclick="$('patternStart').value=fmt(a.currentTime)">Aktuelle Zeit</button><label>Tempo-Faktor <input id="patternScale" type="number" min="0.1" max="10" step="0.01" value="1" style="width:65px"></label><button onclick="patternRun(false)">Analysieren</button><button onclick="patternRun(true)">Zeiten übernehmen</button></div><div id="patternReport" role="status" style="white-space:pre-wrap"></div><small>Vergleicht Akkordfolgen und übernimmt relative Zeitabstände. Faktor 1 = gleiche Dauer; 1,05 = 5 % längere Abstände. Andere Abschnitte bleiben unverändert.</small></section></details><section class="quick"><button onclick="add()">+ Zeile</button><button onclick="stamp()">Zeit übernehmen (F8)</button><label>Vorlauf beim Export (Sekunden) <input id="lead" type="number" min="0" step="0.1" value="0" style="width:80px"></label><label><input type="checkbox" id="ripple" checked> Folgezeiten mitverschieben</label><button onclick="undoTime()">Zeitänderung rückgängig</button><button id="previewToggle" onclick="togglePreview()">Live-Vorschau schließen</button><button class="primary" onclick="save()" title="Strg+S">Speichern unter … (Strg+S)</button><span id="endWarning" style="color:#b91c1c" role="status"></span><p><small>Export: ID3v2.3, SYLT, Latin-1, Millisekunden. Andere ID3-Metadaten werden entfernt; Audio bleibt bytegleich. Bestehende SYLT-Zeiten werden beim Öffnen unverändert übernommen.</small></p></section></header><section class="workspace"><div class="tableScroll"><table><thead><tr><th><input type="checkbox" onchange="markAll(this.checked)"></th><th>Zeit</th><th>Akkorde / Text</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><details><summary>Akkordliste aus Text importieren</summary><textarea id="paste" rows="6" placeholder="Eine Akkordzeile pro Zeile"></textarea><button onclick="importText()">Zeilen anhängen</button><small>Neue Zeilen erhalten zunächst die aktuelle Zeit; danach einzeln synchronisieren.</small></details></section><script>
 const $=id=>document.getElementById(id), a=$('audio');let raw=null,name='',rows=[],selected=-1,url;const enc=new TextEncoder();const latin=s=>Uint8Array.from([...s].map(c=>{let n=c.codePointAt(0);if(n>255)throw Error('Nicht unterstütztes Zeichen: '+c);return n}));const str=b=>Array.from(b,c=>String.fromCharCode(c)).join('');const cat=(...xs)=>{let b=new Uint8Array(xs.reduce((n,x)=>n+x.length,0)),p=0;for(let x of xs){b.set(x,p);p+=x.length}return b};const be=n=>Uint8Array.of(n>>>24,n>>>16,n>>>8,n);const ss=n=>Uint8Array.of((n>>>21)&127,(n>>>14)&127,(n>>>7)&127,n&127);const num=(b,p,s=false)=>{let n=0;for(let i=0;i<4;i++)n=n*(s?128:256)+b[p+i];return n};const fmt=t=>{let ms=Math.round(t*1000);return Math.floor(ms/60000)+':'+((ms%60000)/1000).toFixed(3).padStart(6,'0')};function parse(s){let p=String(s).trim().replace(',','.').split(':');let n=p.length===2?Number(p[0])*60+Number(p[1]):Number(p[0]);if(!Number.isFinite(n)||n<0||!String(s).trim())throw Error('Ungültige Zeit: '+s);return n}function jump(n){a.currentTime=Math.max(0,Math.min(a.duration||0,a.currentTime+n))} $('speed').onchange=e=>a.playbackRate=Number(e.target.value);a.ontimeupdate=()=>{$('clock').textContent=fmt(a.currentTime);let i=-1;rows.forEach((r,j)=>{try{if(parse(r.t)<=a.currentTime&&(i<0||parse(r.t)>=parse(rows[i].t)))i=j}catch{}});document.querySelectorAll('#rows tr').forEach((tr,j)=>tr.classList.toggle('active',i===j))};
 function kind(r){return r.kind||(/^(INTRO|STROPHE|REFRAIN|BRIDGE|OUTRO|SOLO|ZWISCHENSPIEL|ENDING)(\s+[0-9]+)?$/i.test(r.s.trim())?'heading':r.s.startsWith('Hinweis: ')?'note':'timed')}
 function untimed(r){return kind(r)!=='timed'}
 function normalize(){rows.forEach((r,i)=>{if(untimed(r)){let n=rows.slice(i+1).find(x=>!untimed(x))||rows.slice(0,i).reverse().find(x=>!untimed(x));if(n)r.t=n.t}})}
-function grouped(){let out=[],pending=[],heading='';for(let r of rows){if(untimed(r)){if(kind(r)==='heading')heading=r.s;pending.push(kind(r)==='note'?'Hinweis: '+r.s.replace(/^Hinweis: /,''):r.s);continue}if(!r.s.trim())continue;out.push({t:r.t,s:[...pending,transposeChords(r.s)].join('\n'),heading});pending=[]}if(pending.length&&out.length)out[out.length-1].s+='\n'+pending.join('\n');return out}
+function grouped(){let out=[],pending=[],heading='';for(let r of rows){if(untimed(r)){if(kind(r)==='heading')heading=r.s;pending.push(kind(r)==='note'?'Hinweis: '+r.s.replace(/^Hinweis: /,''):r.s);continue}if(!r.s.trim())continue;out.push({t:r.t,s:[...pending,(r.midiLyric?r.s:transposeChords(r.s))].join('\n'),heading});pending=[]}if(pending.length&&out.length)out[out.length-1].s+='\n'+pending.join('\n');return out}
 let anchorRow=null;
 function paintMarks(){Array.from($('rows').rows).forEach((tr,i)=>{tr.classList.toggle('marked',!!rows[i].mark);tr.querySelector('.mark').checked=!!rows[i].mark});let all=document.querySelector('thead input[type=checkbox]');all.checked=rows.length>0&&rows.every(r=>r.mark);all.indeterminate=rows.some(r=>r.mark)&&!all.checked;}
 function markAll(v){rows.forEach(r=>r.mark=v);anchorRow=null;paintMarks()}
 function selectRange(i){let start=rows.indexOf(anchorRow);if(start<0){start=selected>=0&&selected<rows.length?selected:i;anchorRow=rows[start]}rows.forEach((r,j)=>r.mark=j>=Math.min(start,i)&&j<=Math.max(start,i));selected=i;paintMarks();let tr=$('rows').rows[i];tr.focus({preventScroll:true});tr.scrollIntoView({block:'nearest'});}
-document.addEventListener('keydown',e=>{let tr=e.target.closest?.('#rows tr');if(e.key==='Escape'&&rows.some(r=>r.mark)){markAll(false);return}if(!tr||!e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let i=tr.rowIndex-1;selected=i;selectRange(Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1))))});
-let block=[];function copyBlock(){try{let b=rows.filter(r=>r.mark).map(r=>({t:parse(r.t),s:r.s,kind:kind(r)})).sort((x,y)=>x.t-y.t);if(!b.length)throw Error("Bitte Zeilen anhaken.");let start=b[0].t;block=b.map(r=>({t:r.t-start,s:r.s,kind:r.kind}));$("blockStatus").textContent=block.length+" Zeilen kopiert"}catch(e){alert(e.message)}}
-function pasteBlock(){try{if(!raw)throw Error("Zuerst MP3 öffnen");if(!block.length)throw Error("Zuerst Zeilen kopieren");let start=insertionStart();let added=block.map(r=>({t:fmt(start+r.t),s:r.s,kind:r.kind,mark:true}));if(start<0)throw Error("Block würde vor Songbeginn liegen");rows.forEach(r=>parse(r.t));let end=start+block[block.length-1].t;if($("pushRows").checked){let gap=Number($("insertGap").value)||0.5;let delta=end-start+gap;let cutoff=$("insertMode").value==="before"?parse(rows[Number($("insertTarget").value)].t):start;let updates=rows.map(r=>parse(r.t)>=cutoff?parse(r.t)+delta:parse(r.t));rows.forEach((r,i)=>r.t=fmt(updates[i]));}else if(rows.some(r=>parse(r.t)>=start&&parse(r.t)<=end)&&!confirm("Im Einfügebereich liegen bereits Zeilen. Trotzdem einfügen? Bestehende Zeiten bleiben unverändert."))return;rows.forEach(r=>r.mark=false);rows.push(...added);sortRows();$("blockStatus").textContent=added.length+" Zeilen eingefügt ab "+fmt(start)+(rows.some(r=>parse(r.t)>a.duration)?" – Achtung: Zeitmarken nach Songende; vor Export korrigieren.":"")}catch(e){alert(e.message)}}
-document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.target.matches("input:not([type=checkbox]),textarea,[contenteditable=true]"))return;if(e.key.toLowerCase()==="c"&&rows.some(r=>r.mark)){e.preventDefault();copyBlock()}if(e.key.toLowerCase()==="v"&&block.length){e.preventDefault();pasteBlock()}});
+document.addEventListener('keydown',e=>{if(!$('midiWorkspace').hidden)return;let tr=e.target.closest?.('#rows tr');if(e.key==='Escape'&&rows.some(r=>r.mark)){markAll(false);return}if(!tr||!e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();let i=tr.rowIndex-1;selected=i;selectRange(Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1))))});
+let block=[];function copyBlock(){try{let b=rows.filter(r=>r.mark).map(r=>({t:parse(r.t),s:r.s,kind:kind(r),midiLyric:r.midiLyric})).sort((x,y)=>x.t-y.t);if(!b.length)throw Error("Bitte Zeilen anhaken.");let start=b[0].t;block=b.map(r=>({t:r.t-start,s:r.s,kind:r.kind,midiLyric:r.midiLyric}));$("blockStatus").textContent=block.length+" Zeilen kopiert"}catch(e){alert(e.message)}}
+function pasteBlock(){try{if(!raw)throw Error("Zuerst MP3 öffnen");if(!block.length)throw Error("Zuerst Zeilen kopieren");let start=insertionStart();let added=block.map(r=>({t:fmt(start+r.t),s:r.s,kind:r.kind,midiLyric:r.midiLyric,mark:true}));if(start<0)throw Error("Block würde vor Songbeginn liegen");rows.forEach(r=>parse(r.t));let end=start+block[block.length-1].t;if($("pushRows").checked){let gap=Number($("insertGap").value)||0.5;let delta=end-start+gap;let cutoff=$("insertMode").value==="before"?parse(rows[Number($("insertTarget").value)].t):start;let updates=rows.map(r=>parse(r.t)>=cutoff?parse(r.t)+delta:parse(r.t));rows.forEach((r,i)=>r.t=fmt(updates[i]));}else if(rows.some(r=>parse(r.t)>=start&&parse(r.t)<=end)&&!confirm("Im Einfügebereich liegen bereits Zeilen. Trotzdem einfügen? Bestehende Zeiten bleiben unverändert."))return;rows.forEach(r=>r.mark=false);rows.push(...added);sortRows();$("blockStatus").textContent=added.length+" Zeilen eingefügt ab "+fmt(start)+(rows.some(r=>parse(r.t)>a.duration)?" – Achtung: Zeitmarken nach Songende; vor Export korrigieren.":"")}catch(e){alert(e.message)}}
+document.addEventListener("keydown",e=>{if(!$("midiWorkspace").hidden)return;if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||e.target.matches("input:not([type=checkbox]),textarea,[contenteditable=true]"))return;if(e.key.toLowerCase()==="c"&&rows.some(r=>r.mark)){e.preventDefault();copyBlock()}if(e.key.toLowerCase()==="v"&&block.length){e.preventDefault();pasteBlock()}});
 function updateInsert(){let mode=$('insertMode').value;$('manualWrap').hidden=mode!=='manual';$('targetWrap').hidden=!['before','after'].includes(mode);$('insertPreview').textContent=mode==='before'?'Der Block endet vor der Zielzeile (mit dem gewählten Abstand).':mode==='after'?'Der Block beginnt nach der Zielzeile (mit dem gewählten Abstand).':'Die erste kopierte Zeile beginnt an der gewählten Zeit.';}
 function refreshTargets(){let el=$('insertTarget'),old=el.value;el.replaceChildren();rows.forEach((r,i)=>{let o=document.createElement('option');o.value=i;o.textContent=r.t+' – '+r.s;el.append(o)});if(selected>=0&&selected<rows.length)el.value=String(selected);else if(old!==''&&Number(old)<rows.length)el.value=old;}
 function insertionStart(){let mode=$('insertMode').value;if(mode==='audio')return a.currentTime;if(mode==='manual')return parse($('insertTime').value);let v=$('insertTarget').value;if(v===''||!rows[Number(v)])throw Error('Bitte Zielzeile auswählen');let gap=Number($('insertGap').value);if(!Number.isFinite(gap)||gap<=0)throw Error('Bitte positiven Abstand eingeben');let t=parse(rows[Number(v)].t);return mode==='before'?t-gap-block[block.length-1].t:t+gap;}
 updateInsert();
-function render(){normalize();let body=$('rows');body.replaceChildren();rows.forEach((r,i)=>{let tr=body.insertRow(),c=tr.insertCell(),m=document.createElement('input');m.type='checkbox';m.className='mark';m.checked=!!r.mark;m.onchange=()=>{r.mark=m.checked;selected=i;anchorRow=r;paintMarks()};tr.tabIndex=0;tr.addEventListener('click',e=>{if(e.shiftKey){e.preventDefault();selectRange(i);return}if(e.ctrlKey||e.metaKey){if(e.target===m)return;e.preventDefault();r.mark=!r.mark;selected=i;anchorRow=r;paintMarks();tr.focus({preventScroll:true});return}selected=i;anchorRow=r;if(e.target===tr||e.target.tagName==='TD'){rows.forEach(x=>x.mark=x===r);paintMarks();tr.focus({preventScroll:true})}});c.append(m);for(let k of ['t','s']){let inp=document.createElement('input');inp.type='text';inp.value=r[k];if(k==='t'){if(untimed(r)){inp.value='—';inp.disabled=true;}inp.onchange=()=>{try{changeTime(i,parse(inp.value));refreshTimeFields()}catch(e){inp.value=r.t;alert(e.message)}};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}}}else inp.oninput=()=>{r[k]=inp.value;};inp.onfocus=()=>selected=i;tr.insertCell().append(inp)}let c2=tr.insertCell();let typ=document.createElement('select');for(let [v,l] of [['timed','Akkorde'],['heading','Überschrift'],['note','Bemerkung']]){let o=new Option(l,v);typ.add(o)}typ.value=kind(r);typ.onchange=()=>{r.kind=typ.value;render()};c2.append(typ);for(let [label,fn] of [['▶',()=>{selected=i;a.currentTime=parse(r.t)}],['×',()=>{rows.splice(i,1);selected=-1;render()}]]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{try{fn()}catch(e){alert(e.message)}};c2.append(b)}});refreshTargets();refreshPatterns();paintMarks()}function add(){rows.push({t:fmt(a.currentTime),s:''});selected=rows.length-1;render();$('rows').rows[selected].cells[2].firstChild.focus()}function stamp(){if(selected<0||selected>=rows.length){add();return}while(selected<rows.length&&untimed(rows[selected]))selected++;if(selected>=rows.length){selected=-1;return}try{changeTime(selected,a.currentTime)}catch(e){alert(e.message);return}selected=Math.min(selected+1,rows.length-1);while(selected<rows.length-1&&untimed(rows[selected]))selected++;render();$('rows').rows[selected].cells[2].firstChild.focus()}document.addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();stamp()}});function shift(){try{let d=Number($('delta').value);let updates=rows.map(r=>r.mark?fmt(Math.max(0,parse(r.t)+d)):r.t);rows.forEach((r,i)=>r.t=updates[i]);render()}catch(e){alert(e.message)}}function sortRows(){try{normalize();rows.forEach(r=>parse(r.t));rows.sort((x,y)=>parse(x.t)-parse(y.t));selected=-1;render()}catch(e){alert(e.message)}}function importText(){for(let s of $('paste').value.split(/\r?\n/).filter(s=>s.trim()))rows.push({t:fmt(a.currentTime),s});render()}
+function render(){normalize();let body=$('rows');body.replaceChildren();rows.forEach((r,i)=>{let tr=body.insertRow(),c=tr.insertCell(),m=document.createElement('input');m.type='checkbox';m.className='mark';m.checked=!!r.mark;m.onchange=()=>{r.mark=m.checked;selected=i;anchorRow=r;paintMarks()};tr.tabIndex=0;tr.addEventListener('click',e=>{if(e.shiftKey){e.preventDefault();selectRange(i);return}if(e.ctrlKey||e.metaKey){if(e.target===m)return;e.preventDefault();r.mark=!r.mark;selected=i;anchorRow=r;paintMarks();tr.focus({preventScroll:true});return}selected=i;anchorRow=r;if(e.target===tr||e.target.tagName==='TD'){rows.forEach(x=>x.mark=x===r);paintMarks();tr.focus({preventScroll:true})}});c.append(m);for(let k of ['t','s']){let inp=document.createElement('input');inp.type='text';inp.value=r[k];if(k==='t'){if(untimed(r)){inp.value='—';inp.disabled=true;}inp.onchange=()=>{try{changeTime(i,parse(inp.value));refreshTimeFields()}catch(e){inp.value=r.t;alert(e.message)}};inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}}}else inp.oninput=()=>{r[k]=inp.value;};inp.onfocus=()=>selected=i;tr.insertCell().append(inp)}let c2=tr.insertCell();let typ=document.createElement('select');for(let [v,l] of [['timed','Akkorde'],['heading','Überschrift'],['note','Bemerkung']]){let o=new Option(l,v);typ.add(o)}typ.value=kind(r);typ.onchange=()=>{r.kind=typ.value;render()};c2.append(typ);for(let [label,fn] of [['▶',()=>{selected=i;a.currentTime=parse(r.t)}],['×',()=>{rows.splice(i,1);selected=-1;render()}]]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{try{fn()}catch(e){alert(e.message)}};c2.append(b)}});refreshTargets();refreshPatterns();paintMarks()}function add(){rows.push({t:fmt(a.currentTime),s:''});selected=rows.length-1;render();$('rows').rows[selected].cells[2].firstChild.focus()}function stamp(){if(selected<0||selected>=rows.length){add();return}while(selected<rows.length&&untimed(rows[selected]))selected++;if(selected>=rows.length){selected=-1;return}try{changeTime(selected,a.currentTime)}catch(e){alert(e.message);return}selected=Math.min(selected+1,rows.length-1);while(selected<rows.length-1&&untimed(rows[selected]))selected++;render();$('rows').rows[selected].cells[2].firstChild.focus()}document.addEventListener('keydown',e=>{if(!$('midiWorkspace').hidden)return;if(e.key==='F8'){e.preventDefault();stamp()}});function shift(){try{let d=Number($('delta').value);let updates=rows.map(r=>r.mark?fmt(Math.max(0,parse(r.t)+d)):r.t);rows.forEach((r,i)=>r.t=updates[i]);render()}catch(e){alert(e.message)}}function sortRows(){try{normalize();rows.forEach(r=>parse(r.t));rows.sort((x,y)=>parse(x.t)-parse(y.t));selected=-1;render()}catch(e){alert(e.message)}}function importText(){for(let s of $('paste').value.split(/\r?\n/).filter(s=>s.trim()))rows.push({t:fmt(a.currentTime),s});render()}
 function readTag(b){let out=[],p=0;if(str(b.slice(0,3))!=='ID3')return {out,p};let v=b[3],end=10+num(b,6,true);if(end>b.length)throw Error('Defekter ID3-Tag');if(b[5]&128)throw Error('ID3 mit Unsynchronisation wird nicht unterstützt');p=10;if(b[5]&64)p+=v===3?4+num(b,p):num(b,p,true);while(p+10<=end&&(v===3||v===4)){let id=str(b.slice(p,p+4)),n=num(b,p+4,v===4);if(!n||p+10+n>end)break;let f=b.slice(p+10,p+10+n);if(id==='SYLT'){if(f[0]!==0||f[4]!==2)throw Error('Nur Latin-1 SYLT mit Millisekunden wird importiert');let j=6;while(j<f.length&&f[j])j++;j++;while(j<f.length){let k=j;while(k<f.length&&f[k])k++;if(k+5>f.length)break;out.push({s:str(f.slice(j,k)).replace(/\r?\n$/,''),t:fmt(num(f,k+1)/1000)});j=k+5}}p+=10+n}return {out,p:end+((v===4&&b[5]&16)?10:0)}}
 $('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let b=new Uint8Array(await f.arrayBuffer()),r=readTag(b);raw=b.slice(r.p);if(raw.length>=128&&str(raw.slice(-128,-125))==='TAG')raw=raw.slice(0,-128);name=f.name.replace(/\.mp3$/i,'');rows=r.out.flatMap(r=>r.s.split('\n').map(s=>({t:r.t,s:s.replace(/^Hinweis: /,''),kind:s.startsWith('Hinweis: ')?'note':kind({s})})));timeUndo=[];selected=-1;block=[];$("blockStatus").textContent="";if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);a.src=url;$('status').textContent=f.name+' · '+rows.length+' importierte Zeilen';render()}catch(e){raw=null;alert(e.message)}};function frame(id,b){return cat(enc.encode(id),be(b.length),Uint8Array.of(0,0),b)}async function save(){try{if(!raw)throw Error('Zuerst MP3 öffnen');let lead=Number($('lead').value);if(!Number.isFinite(lead)||lead<0)throw Error('Ungültiger Vorlauf');let list=grouped().map(r=>({s:r.s,t:Math.round(Math.max(0,parse(r.t)-lead)*1000)})).sort((x,y)=>x.t-y.t);if(!list.length)throw Error('Keine Textzeilen');if(list.some(r=>r.t>4294967295))throw Error('Zeitmarke überschreitet das technische ID3-Limit.');let sylt=cat(Uint8Array.of(0,101,110,103,2,1,0),...list.map(r=>cat(latin(r.s+'\n'),Uint8Array.of(0),be(r.t))));let title=name.replace(/[^\x20-\x7e]/g,'_');let frames=cat(frame('TIT2',cat(Uint8Array.of(0),latin(title))),frame('SYLT',sylt));let tag=cat(Uint8Array.of(73,68,51,3,0,0),ss(frames.length),frames);let blob=new Blob([tag,raw],{type:'audio/mpeg'});let suggested=name+'_YAMAHA.mp3';if(window.showSaveFilePicker){try{let handle=await window.showSaveFilePicker({suggestedName:suggested,types:[{description:'MP3-Audio',accept:{'audio/mpeg':['.mp3']}}]});let writable=await handle.createWritable();await writable.write(blob);await writable.close();return}catch(err){if(err.name==='AbortError')return;if(err.name!=='SecurityError'&&err.name!=='NotAllowedError')throw err}}let filename=prompt('Dateiname für die neue MP3:',suggested);if(filename===null)return;filename=filename.trim();if(!filename||/[\\/:*?"<>|]/.test(filename))throw Error('Ungültiger Dateiname');if(!/\.mp3$/i.test(filename))filename+='.mp3';let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}catch(e){alert(e.message)}}
 
@@ -52,7 +135,7 @@ let timeUndo=[];
 function changeTime(i,t){if(untimed(rows[i]))return;let old=parse(rows[i].t),d=t-old;let changes=rows.slice(i,$('ripple').checked?rows.length:i+1).filter(r=>!untimed(r)).map((r,j)=>({r,old:r.t,next:fmt(j===0?t:parse(r.t)+d),value:j===0?t:parse(r.t)+d}));if(changes.some(x=>x.value<0))throw Error('Zeitänderung würde eine Zeile vor Songbeginn verschieben.');if(!d)return;timeUndo.push(changes);changes.forEach(x=>x.r.t=x.next);if(changes.some(x=>x.value>a.duration))$('blockStatus').textContent='Achtung: Zeitmarken nach Songende; vor Export korrigieren.';updatePreview()}
 function refreshTimeFields(){normalize();Array.from($('rows').rows).forEach((tr,i)=>{if(rows[i])tr.cells[1].firstChild.value=untimed(rows[i])?'—':rows[i].t});refreshTargets();updatePreview()}
 function undoTime(){let changes=timeUndo.pop();if(!changes)return;changes.forEach(x=>{if(rows.includes(x.r))x.r.t=x.old});refreshTimeFields()}
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]')){e.preventDefault();undoTime()}});
+document.addEventListener('keydown',e=>{if(!$('midiWorkspace').hidden)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.matches('input:not([type=checkbox]),textarea,[contenteditable=true]')){e.preventDefault();undoTime()}});
 function seekTo(t){if(!Number.isFinite(a.duration))return;a.currentTime=Math.max(0,Math.min(a.duration,t));syncSeek();updatePreview()}
 function seekExact(){try{seekTo(parse($('seekTime').value));$('seekTime').value=fmt(a.currentTime)}catch(e){alert(e.message)}}
 $('seekTime').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();seekExact();e.target.blur()}});
@@ -64,6 +147,7 @@ document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 's') return;
   e.preventDefault();
   if (e.repeat) return;
+  if (!$('midiWorkspace').hidden) { if (!$('midiSongArea').hidden) $('midiTxt').click(); return; }
   const active = document.activeElement;
   if (active && active.matches('input[type="text"], input[type="number"], textarea')) active.blur();
   save();
@@ -80,4 +164,208 @@ let transposeAmount=0;
 function transposeChords(s){if(!transposeAmount)return s;const names=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];const roots={c:0,cis:1,'c#':1,des:1,db:1,d:2,dis:3,'d#':3,es:3,eb:3,e:4,f:5,fis:6,'f#':6,ges:6,gb:6,g:7,gis:8,'g#':8,as:8,ab:8,a:9,ais:10,'a#':10,b:10,h:11};return s.replace(/(^|[\s·|,;(/])([A-Ha-h](?:is|es|s|#|b)?)(?=(?:m(?:aj|in)?|maj|min|dim|aug|sus|add|no|[0-9+#°ø-]|$|[\s·|,;()/]))/g,(all,sep,root)=>{let v=roots[root.toLowerCase()];if(v===undefined)return all;let n=names[(v+transposeAmount+12)%12];return sep+(root[0]===root[0].toLowerCase()?n.toLowerCase():n)})}
 function transposeStep(d){transposeAmount=Math.max(-12,Math.min(12,transposeAmount+d));$('transposeValue').textContent=(transposeAmount>0?'+':'')+transposeAmount;updatePreview()}
 function transposeReset(){transposeStep(-transposeAmount)}
+
+window.yamahaRenderMp3=render;
+</script><script>
+/* Yamaha Akkord-Editor 3.0 - local SMF/XF import */
+(() => {
+'use strict';
+const names=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
+const types=['','6','maj7','maj7(#11)','add9','maj9','6/9','aug','m','m6','m7','m7b5','madd9','m9','m7(11)','mMaj7','mMaj9','dim','dim7','7','7sus4','7b5','9','7(#11)','13','7(b9)','7(b13)','7(#9)','maj7aug','7aug','(1+8)','5','sus4','sus2','N.C.'];
+const mod=n=>(n%12+12)%12;
+function root(n){const p=[null,0,2,4,5,7,9,11][n&15],acc=(n>>4)-3;return p==null||acc< -3||acc>3?null:mod(p+acc)}
+function label(r,s,b=null,shift=0){if(s==='N.C.')return s;if(r==null||s==null)return '?';let n=names[mod(r+shift)];if(/^m(?!aj)/.test(s)){n=n.toLowerCase();s=s.slice(1)}return n+s+(b==null?'':'/'+names[mod(b+shift)])}
+function decodeChord(d){if(d.length<7||d[0]!==67||d[1]!==123||d[2]!==1)return null;return {r:root(d[3]),s:types[d[4]]??null,b:d[5]===127?null:root(d[5]),bassType:d[6]}}
+function readMidi(bytes){
+  const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes),dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  const dec=new TextDecoder('windows-1252'),ascii=(p,n)=>String.fromCharCode(...b.subarray(p,p+n));
+  function decode(d){try{return new TextDecoder('utf-8',{fatal:true}).decode(d)}catch{return dec.decode(d)}}
+  if(b.length<14||ascii(0,4)!=='MThd')throw Error('Keine gültige Standard-MIDI-Datei.');
+  const hdr=dv.getUint32(4),format=dv.getUint16(8),tracks=dv.getUint16(10),ppq=dv.getUint16(12);
+  if(hdr<6||8+hdr>b.length||format>1||!ppq||(ppq&32768))throw Error('Nur SMF Typ 0/1 mit PPQ-Zeitbasis wird unterstützt.');
+  let events=[],p=8+hdr,track=0,endTick=0;
+  while(p+8<=b.length){
+    const tag=ascii(p,4),len=dv.getUint32(p+4);p+=8;const end=p+len;
+    if(end>b.length)throw Error('Beschädigter MIDI-Abschnitt.');
+    if(tag!=='MTrk'&&tag!=='XFKM'){p=end;continue}
+    const tn=track++;let t=0,running=0;
+    function byte(){if(p>=end)throw Error('Unvollständiges MIDI-Ereignis.');return b[p++]}
+    function vlq(){let n=0;for(let i=0;i<4;i++){let x=byte();n=n*128+(x&127);if(!(x&128))return n}throw Error('Ungültige MIDI-Zeitmarke.')}
+    function data(n){if(p+n>end)throw Error('Unvollständige MIDI-Daten.');let d=b.subarray(p,p+n);p+=n;return d}
+    while(p<end){
+      t+=vlq();let st=byte();if(st<128){if(!running)throw Error('Ungültiger Running Status.');st=running;p--}
+      if(st===255){running=0;let k=byte(),d=data(vlq());if(k===47)break;
+        if(k===81&&d.length===3)events.push({t,tn,k:'tempo',v:(d[0]*65536+d[1]*256+d[2])||500000});
+        if(k===5||k===1||k===6||k===3)events.push({t,tn,k:({5:'lyric',1:'text',6:'marker',3:'name'})[k],v:decode(d)});
+        if(k===89&&d.length>=2)events.push({t,tn,k:'key',v:[d[0]>127?d[0]-256:d[0],d[1]]});
+        if(k===88&&d.length>=2)events.push({t,tn,k:'meter',v:[d[0],2**d[1]]});
+        if(k===127){const c=decodeChord(d);if(c)events.push({t,tn,k:'chord',...c})}
+      }else if(st===240||st===247){running=0;data(vlq())}
+      else if(st>=128&&st<240){running=st;let hi=st>>4,ch=st&15,n=byte(),v=hi===12||hi===13?0:byte();if(hi===9||hi===8||hi===12)events.push({t,tn,k:hi===12?'program':hi===9&&v?'on':'off',ch,n,v})}
+      else throw Error('Nicht unterstütztes MIDI-Systemereignis.');
+    }
+    endTick=Math.max(endTick,t);p=end;
+  }
+  if(track<tracks)throw Error('MIDI-Spuren fehlen.');
+  events.sort((a,b)=>a.t-b.t||a.tn-b.tn);
+  let timeline=[{t:0,sec:0,tempo:500000}];
+  for(let e of events)if(e.k==='tempo'){let q=timeline.at(-1),sec=q.sec+(e.t-q.t)*q.tempo/ppq/1e6;timeline.push({t:e.t,sec,tempo:e.v})}
+  function seconds(t){let l=0,h=timeline.length-1;while(l<h){let m=Math.ceil((l+h)/2);if(timeline[m].t<=t)l=m;else h=m-1}let q=timeline[l];return q.sec+(t-q.t)*q.tempo/ppq/1e6}
+  const actualTempo=timeline.filter(x=>x.t===0).at(-1).tempo;
+  const notes=[],active=new Map(),program=Array(16).fill(0);
+  for(let e of events){
+    let id=e.ch*128+e.n;
+    if(e.k==='program')program[e.ch]=e.n;
+    if(e.k==='on'){let q=active.get(id)||[];q.push({t:e.t,n:e.n,v:e.v,ch:e.ch,program:program[e.ch]});active.set(id,q)}
+    if(e.k==='off'){let q=active.get(id);if(q?.length){let x=q.shift();if(e.t>x.t)notes.push({...x,end:e.t});if(!q.length)active.delete(id)}}
+  }
+  for(const q of active.values())for(const x of q)if(endTick>x.t)notes.push({...x,end:endTick});
+  let chords=events.filter(e=>e.k==='chord').map(e=>({...e,time:seconds(e.t),source:'XF'}));
+  const lyricEvents=events.filter(e=>e.k==='lyric');
+  let chosen=lyricEvents;
+  if(!chosen.length){let textEvents=events.filter(e=>e.k==='text');let tr=new Set(textEvents.filter(e=>/^@[KLT]|^[\\/]/.test(e.v)).map(e=>e.tn));chosen=textEvents.filter(e=>tr.has(e.tn)&&!/^@/.test(e.v))}
+  // Keep the actual timed syllables; group lines at karaoke line-break markers.
+  const lyricLines=[];let line='',start=null,prev=null;
+  function flush(){if(line.trim()&&start!==null)lyricLines.push({time:seconds(start),text:line.trim()});line='';start=null}
+  for(let e of chosen){let v=e.v.replace(/\0/g,'');if(/^@(?:K|L|T|I|V)/.test(v))continue;if(prev!==null&&seconds(e.t)-seconds(prev)>4)flush();prev=e.t;
+    let parts=v.replace(/^[\\/]/,'\n').split(/\r\n|\r|\n/);parts.forEach((s,i)=>{if(i)flush();if(s){if(start===null)start=e.t;line+=s}});
+  }flush();
+  const key=events.find(e=>e.k==='key')?.v,meter=events.find(e=>e.k==='meter')?.v;
+  const pitchesMajor=[0,7,2,9,4,11,6,1],pitchesMinor=[9,4,11,6,1,8,3,10];
+  const keyName=key?label(mod((key[1]?9:0)+key[0]*7),key[1]?'m':''):'—';
+  return {ppq,duration:seconds(endTick),tempo:Math.round(60000000/actualTempo*10)/10,key:keyName,meter:meter?meter.join('/'):'4/4 (Standard)',notes,endTick,seconds,lyrics:lyricLines,syllables:chosen.filter(e=>e.v.trim()).map(e=>({time:seconds(e.t),text:e.v})),chords,xfCount:chords.length};
+}
+const templates=[['',[0,4,7]],['m',[0,3,7]],['7',[0,4,7,10]],['m7',[0,3,7,10]],['maj7',[0,4,7,11]],['sus4',[0,5,7]],['sus2',[0,2,7]],['dim',[0,3,6]],['aug',[0,4,8]]];
+function estimate(m){
+  // Beat-weighted pitch-class profile; bass notes improve root choice, but no claim of exact transcription.
+  const step=m.ppq,bins=Array.from({length:Math.min(20000,Math.ceil(m.endTick/step))},()=>({w:new Float64Array(12),bass:new Float64Array(12)}));
+  for(let n of m.notes){if(n.ch===9||n.program>=112)continue;for(let i=Math.floor(n.t/step);i<Math.ceil(n.end/step)&&i<bins.length;i++){
+    let overlap=Math.max(0,Math.min(n.end,(i+1)*step)-Math.max(n.t,i*step)),weight=overlap/step*(0.6+n.v/200);let b=bins[i],bass=n.program>=32&&n.program<=39||n.n<=47;
+    b.w[n.n%12]+=weight*(bass?0.65:1);if(bass)b.bass[n.n%12]+=weight;
+  }}
+  let out=[],prev=null;
+  for(let i=0;i<bins.length;i++){
+    let {w,bass}=bins[i],total=w.reduce((a,b)=>a+b,0),bt=bass.reduce((a,b)=>a+b,0);if(total<0.15){prev=null;continue}
+    let best=null,second=-Infinity;
+    for(let r=0;r<12;r++)for(let [s,pitches] of templates){
+      let support=pitches.map(p=>w[(r+p)%12]),covered=support.reduce((a,b)=>a+b,0);
+      if(support.filter(v=>v>total*.035).length<2)continue;
+      let score=covered/total+0.12*w[r]/total+0.28*(bt?bass[r]/bt:0)-0.07*support.filter(v=>v<total*.045).length-(pitches.length-3)*0.07;
+      if(prev&&prev.r===r&&prev.s===s)score+=0.045;
+      if(!best||score>best.score){second=best?.score??second;best={r,s,b:null,score}}else second=Math.max(second,score);
+    }
+    if(!best){prev=null;continue}let confidence=best.score-second<0.07||best.score<0.8?'unsicher':'geschätzt';
+    if(!prev||best.r!==prev.r||best.s!==prev.s){out.push({...best,time:m.seconds(i*step),source:'Berechnet · '+confidence});prev=best}
+  }return out;
+}
+window.YamahaMidi={readMidi,estimate,label,decodeChord};
+})();
+
+</script><script>
+(() => {
+'use strict';
+const M=window.YamahaMidi, el=id=>document.getElementById(id);
+let songs=[],current=null,busy=false,position=0,playing=false,base=0,raf=0,previewStamp='';
+const mp3Parts=[document.querySelector('.fileHeader'),el('previewPanel'),document.querySelector('.fixedtools'),document.querySelector('.workspace')];
+let priorHidden=[];
+function mode(midi){
+  if(midi&&!el('midiWorkspace').hidden)return;
+  if(!midi&&el('midiWorkspace').hidden)return;
+  if(midi){priorHidden=mp3Parts.map(x=>x.hidden);a.pause();mp3Parts.forEach(x=>x.hidden=true)}
+  else{stop();mp3Parts.forEach((x,i)=>x.hidden=priorHidden[i]);}
+  el('midiWorkspace').hidden=!midi;
+  el('mp3Mode').setAttribute('aria-pressed',String(!midi));el('midiMode').setAttribute('aria-pressed',String(midi));
+}
+el('mp3Mode').onclick=()=>mode(false);el('midiMode').onclick=()=>mode(true);
+function saveBlob(blob,filename){let u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+el('offlineCopy').onclick=async()=>{try{let html=await fetch(location.href,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.text()});saveBlob(new Blob([html],{type:'text/html;charset=utf-8'}),'Yamaha-Akkord-Editor.html')}catch{alert('Bitte im Browser Strg+S wählen und als HTML-Datei speichern. Die HTML-Datei funktioniert eigenständig.')}};
+const nameOf=f=>f.name.replace(/\.(mid|midi|kar)$/i,'');
+const ts=s=>fmt(Math.max(0,s));
+function makeData(m){let cs=m.chords.length?m.chords:M.estimate(m);return {chords:cs.map(c=>({time:c.time,text:M.label(c.r,c.s,c.b),source:c.source+(c.bassType!=null&&c.bassType!==127?' · Bassakkordtyp '+c.bassType:''),part:'chord'})),lines:m.lyrics.map(l=>({...l,part:'lyric',source:'MIDI-Text (Zeile)'})),syllables:m.syllables.map(l=>({...l,part:'lyric',source:'MIDI-Text (Original)'}))}}
+async function importFiles(files){
+  if(busy)return;
+  const list=Array.from(files).filter(f=>/\.(mid|midi|kar)$/i.test(f.name));if(!list.length){el('midiStatus').textContent='Keine MIDI-Dateien gefunden.';return}
+  busy=true;el('midiFiles').disabled=el('midiFolder').disabled=el('midiClear').disabled=true;
+  const errs=[];let first=null;
+  try{
+    for(let i=0;i<list.length;i++){
+      let f=list[i],path=f.webkitRelativePath||f.name;
+      el('midiStatus').textContent='Analysiere '+(i+1)+' / '+list.length+': '+path;
+      await new Promise(r=>setTimeout(r,0));
+      try{let m=M.readMidi(await f.arrayBuffer()),d=makeData(m),song={title:nameOf(f),path,duration:m.duration,tempo:m.tempo,key:m.key,meter:m.meter,xfCount:m.xfCount,...d,original:structuredClone(d),shift:0};let replace=songs.findIndex(x=>x.path===path);if(replace>=0){if(!confirm('Erneut importieren und Änderungen ersetzen? '+path))continue;songs[replace]=song}else songs.push(song);if(!first)first=song;}
+      catch(e){errs.push(path+': '+e.message)}
+    }
+    songs.sort((a,b)=>a.title.localeCompare(b.title,'de',{numeric:true})||a.path.localeCompare(b.path,'de'));
+    populate(first||current||songs[0]);
+    el('midiStatus').textContent=songs.length+' Titel in der Sammlung'+(errs.length?' · '+errs.length+' Fehler\n'+errs.join('\n'):' · Import abgeschlossen.');
+  }finally{busy=false;el('midiFiles').disabled=el('midiFolder').disabled=el('midiClear').disabled=false;el('midiFiles').value=el('midiFolder').value=''}
+}
+for(let id of ['midiFiles','midiFolder'])el(id).onchange=e=>importFiles(e.target.files);
+function populate(song){
+  el('midiSong').replaceChildren();songs.forEach((s,i)=>el('midiSong').add(new Option(s.title+(s.path.includes('/')?' · '+s.path.split('/').slice(0,-1).join('/'):''),i)));
+  el('midiSong').disabled=!songs.length;el('midiCollectionExport').disabled=!songs.length;el('midiAllExport').disabled=!songs.length;
+  if(song){el('midiSong').value=String(songs.indexOf(song));selectSong(song)}else{stop();current=null;el('midiSongArea').hidden=true}
+}
+el('midiSong').onchange=e=>selectSong(songs[Number(e.target.value)]);
+el('midiClear').onclick=()=>{if(songs.length&&!confirm('Sammlung und Änderungen im Browser leeren? Originaldateien bleiben erhalten.'))return;songs=[];populate(null);el('midiStatus').textContent='Sammlung geleert.'};
+function selectSong(s){if(!s)return;stop();current=s;position=0;el('midiSongArea').hidden=false;el('midiSongName').textContent=s.title;el('midiTranspose').value=s.shift;el('midiSeek').max=s.duration;render()}
+function shiftChord(text,delta){
+  if(!delta)return text;
+  const roots={c:0,cis:1,d:2,dis:3,e:4,f:5,fis:6,g:7,gis:8,a:9,b:10,h:11};
+  const names=['C','Cis','D','Dis','E','F','Fis','G','Gis','A','B','H'];
+  return text.replace(/(^|\/)(Cis|Dis|Fis|Gis|[CDEFGABH]|cis|dis|fis|gis|[cdefgabh])(?=$|[0-9a-zA-Z#(\/])/g,(m,sep,n)=>{let r=roots[n.toLowerCase()];if(r===undefined)return m;let nn=names[(r+delta+24)%12];return sep+(n===n.toLowerCase()?nn.toLowerCase():nn)});
+}
+function lyricList(){return el('midiTextMode').value==='syllables'?current.syllables:current.lines}
+function displayed(){let v=el('midiView').value;return [...(v==='lyrics'?[]:current.chords),...(v==='chords'?[]:lyricList())].sort((a,b)=>a.time-b.time||(a.part==='chord'?-1:1))}
+function rowText(r){return r.part==='chord'?shiftChord(r.text,current.shift):r.text}
+function render(){
+  if(!current)return;
+  const s=current;el('midiStats').replaceChildren();
+  for(let [k,v] of [['Tempo',s.tempo+' BPM'],['Dauer',ts(s.duration)],['Tonart',s.key],['Takt',s.meter],['Akkordereignisse',s.chords.length],['Textzeilen',s.lines.length]]){
+    let d=document.createElement('div'),c=document.createElement('span'),b=document.createElement('b');c.textContent=k;b.textContent=v;d.append(c,b);el('midiStats').append(d);
+  }
+  el('midiSource').textContent=s.xfCount?s.xfCount+' originale Yamaha-XF-Akkordereignisse gefunden.':'Keine XF-Akkorde gespeichert. Akkorde wurden aus den Noten geschätzt; bitte musikalisch prüfen.';
+  const tb=el('midiRows');tb.replaceChildren();
+  for(let r of displayed()){
+    let tr=tb.insertRow();tr.dataset.time=r.time;tr.dataset.part=r.part;
+    const t=document.createElement('input');t.type='text';t.value=ts(r.time);t.setAttribute('aria-label','Zeitmarke');t.onchange=()=>{try{let n=parse(t.value);if(n>current.duration)throw Error('Zeit liegt nach Songende.');r.time=n;render()}catch(e){alert(e.message);t.value=ts(r.time)}};tr.insertCell().append(t);
+    const c=tr.insertCell(),l=tr.insertCell(),i=document.createElement('input');i.type='text';i.value=rowText(r);i.setAttribute('aria-label',r.part==='chord'?'Akkord':'Liedtext');i.onchange=()=>{r.text=r.part==='chord'?shiftChord(i.value,-current.shift):i.value;r.source='Bearbeitet';tr.cells[3].textContent=r.source;showPosition()};(r.part==='chord'?c:l).append(i);
+    tr.insertCell().textContent=r.source;
+    let d=document.createElement('button');d.textContent='×';d.title='Ereignis entfernen';d.onclick=()=>{let arr=r.part==='chord'?current.chords:lyricList();arr.splice(arr.indexOf(r),1);render()};tr.insertCell().append(d);tr.ondblclick=e=>{if(e.target.tagName!=='INPUT'){position=r.time;stop();showPosition()}};
+  }
+  showPosition();
+}
+el('midiView').onchange=render;el('midiTextMode').onchange=render;
+el('midiTranspose').onchange=e=>{current.shift=Math.min(12,Math.max(-12,Math.trunc(Number(e.target.value)||0)));e.target.value=current.shift;render()};
+el('midiResetTranspose').onclick=()=>{current.shift=0;el('midiTranspose').value=0;render()};
+el('midiRestore').onclick=()=>{if(confirm('Änderungen an diesem Titel zurücksetzen?')){Object.assign(current,structuredClone(current.original));current.shift=0;el('midiTranspose').value=0;render()}};
+el('midiAdd').onclick=()=>{let part=el('midiView').value==='lyrics'?'lyric':el('midiView').value==='chords'?'chord':confirm('Akkord hinzufügen? OK = Akkord, Abbrechen = Liedtext.')?'chord':'lyric';(part==='chord'?current.chords:lyricList()).push({time:position,text:'',source:'Bearbeitet',part});render()};
+function showPosition(){
+  if(!current)return;
+  el('midiSeek').value=position;el('midiClock').textContent=ts(position)+' / '+ts(current.duration);
+  const items=displayed();let c=items.filter(r=>r.part==='chord'&&r.time<=position).at(-1),l=items.filter(r=>r.part==='lyric'&&r.time<=position).at(-1);
+  let title=c?rowText(c):'',line=l?l.text:'',sig=title+'\0'+line;
+  if(sig!==previewStamp){previewStamp=sig;let p=el('midiPreview');p.replaceChildren();if(title){let b=document.createElement('b');b.textContent=title;p.append(b)}p.append(document.createTextNode(line||(title?'':'Warte auf erste Zeitmarke …')))}
+  Array.from(el('midiRows').rows).forEach((tr,i)=>tr.classList.toggle('midiCurrent',items[i]===c||items[i]===l));
+}
+function stop(){playing=false;cancelAnimationFrame(raf);el('midiPlay').textContent='▶ Zeitvorschau (stumm)'}
+function tick(n){if(!playing||!current)return;position=Math.min(current.duration,(n-base)/1000);showPosition();if(position>=current.duration){stop();return}raf=requestAnimationFrame(tick)}
+el('midiPlay').onclick=()=>{if(playing){stop();return}if(position>=current.duration)position=0;playing=true;base=performance.now()-position*1000;el('midiPlay').textContent='⏸ Pause';raf=requestAnimationFrame(tick)};
+el('midiSeek').oninput=e=>{position=Number(e.target.value);base=performance.now()-position*1000;showPosition()};
+function baseName(s){return s.replace(/[\\/:*?"<>|]/g,'_')}
+function download(text,filename,mime){saveBlob(new Blob([text],{type:mime+';charset=utf-8'}),filename)}
+function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')}
+function dataRows(){return displayed().map(r=>[ts(r.time),r.part==='chord'?rowText(r):'',r.part==='lyric'?r.text:'',r.source])}
+el('midiTxt').onclick=()=>download(displayed().map(r=>'['+ts(r.time)+'] '+(r.part==='chord'&&el('midiView').value==='both'?'['+rowText(r)+']':rowText(r))).join('\r\n'),baseName(current.title)+'.txt','text/plain');
+el('midiCsv').onclick=()=>download(csv([['Zeit','Akkord','Liedtext','Quelle'],...dataRows()]),baseName(current.title)+'.csv','text/csv');
+el('midiCollectionExport').onclick=()=>download(csv([['Titel','Pfad','Tempo BPM','Dauer','Tonart','Takt','XF-Akkorde','Akkordereignisse','Textzeilen','Original-Textmarken'],...songs.map(s=>[s.title,s.path,s.tempo,ts(s.duration),s.key,s.meter,s.xfCount,s.chords.length,s.lines.length,s.syllables.length])]),'MIDI-Titelliste.csv','text/csv');
+el('midiAllExport').onclick=()=>{let view=el('midiView').value,syllables=el('midiTextMode').value==='syllables';let result=[['Titel','Pfad','Zeit','Akkord','Liedtext','Quelle']];for(let s of songs){let list=[...(view==='lyrics'?[]:s.chords),...(view==='chords'?[]:syllables?s.syllables:s.lines)].sort((a,b)=>a.time-b.time);for(let r of list)result.push([s.title,s.path,ts(r.time),r.part==='chord'?shiftChord(r.text,s.shift):'',r.part==='lyric'?r.text:'',r.source])}download(csv(result),'MIDI-Sammlung-Akkorde-Text.csv','text/csv')};
+el('midiPdf').onclick=()=>{let p=el('midiPrint');p.replaceChildren();let h=document.createElement('h1'),d=document.createElement('p');h.textContent=current.title;d.textContent=current.tempo+' BPM · '+current.meter+' · '+(current.xfCount?'Yamaha XF':'Akkorde geschätzt');p.append(h,d);let tab=document.createElement('table'),head=tab.createTHead().insertRow();for(let s of ['Zeit','Akkord','Liedtext','Quelle']){let th=document.createElement('th');th.textContent=s;head.append(th)}let body=tab.createTBody();for(let a of dataRows()){let row=body.insertRow();a.forEach(s=>row.insertCell().textContent=s)}p.append(tab);document.body.classList.add('midiPrinting');window.print();document.body.classList.remove('midiPrinting')};
+el('midiToMp3').onclick=()=>{if(!raw){alert('Bitte zuerst die passende MP3-Datei im MP3-Editor öffnen.');mode(false);return}if(!confirm('Die bisherige Akkord-/Textliste der geöffneten MP3 ersetzen? MP3-Audio und Originaldatei bleiben unverändert.'))return;
+  const list=displayed();rows=list.map(r=>({t:ts(r.time),s:rowText(r),kind:'timed',midiLyric:r.part==='lyric'}));selected=-1;timeUndo=[];block=[];transposeReset();renderMp3();mode(false);
+};
+function renderMp3(){window.yamahaRenderMp3()}
+})();
+
 </script></html>
+
